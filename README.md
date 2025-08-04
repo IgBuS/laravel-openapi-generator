@@ -1,5 +1,7 @@
 # OpenAPI Generator using Laravel Eloquent models & Spartie Data classes
 
+This is a fork of [https://github.com/xolvionl/laravel-data-openapi-generator](https://github.com/xolvionl/laravel-data-openapi-generator) with newer Laravel, Spartie Data, and Eloquent model supports
+
 Generate OpenAPI specification from Laravel routes and Laravel Eloquent models & Spartie Data classes
 
 
@@ -15,6 +17,7 @@ Generate OpenAPI specification from Laravel routes and Laravel Eloquent models &
 
 `php artisan openapi:generate`
 
-## View
 
-SwaggerUI will be available at `APP_URL/api/openapi`
+## SwaggerUI
+
+SwaggerUI will be available at `/api/openapi`
