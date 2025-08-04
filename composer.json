@@ -1,0 +1,62 @@
+{
+    "name": "martinpham/laravel-openapi-generator",
+    "description": "Generate OpenAPI specification from Laravel routes and Laravel Eloquent/Laravel Data objects.",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "MartinPham\\OpenApiGenerator\\": "src/",
+            "MartinPham\\OpenApiGenerator\\Test\\": "tests/Dummy/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "MartinPham\\OpenApiGenerator\\OpenApiServiceProvider"
+            ]
+        }
+    },
+    "authors": [
+        {
+            "name": "Robert Groot",
+            "email": "r.groot@xolvio.nl"
+        },
+        {
+            "name": "Martin Pham",
+            "email": "i@mph.am"
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "scripts": {
+        "format": [
+            "@php ./vendor/friendsofphp/php-cs-fixer/php-cs-fixer fix --verbose --config=./php-cs.php --path-mode=intersection . --ansi"
+        ],
+        "format-dry": [
+            "@php ./vendor/friendsofphp/php-cs-fixer/php-cs-fixer fix --dry-run --verbose --config=./php-cs.php --path-mode=intersection . --ansi"
+        ],
+        "larastan": [
+            "vendor/bin/phpstan analyse"
+        ],
+        "test": [
+            "vendor/bin/pest"
+        ]
+    },
+    "require": {
+        "spatie/laravel-data": "^4",
+        "laravel/framework": "^8|^9|^10|^11|^12",
+        "phpdocumentor/reflection-docblock": "^5.4",
+        "spatie/invade": "^2"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.59",
+        "nunomaduro/larastan": "^2.9",
+        "orchestra/testbench": "^9",
+        "pestphp/pest": "^v2.34"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}
