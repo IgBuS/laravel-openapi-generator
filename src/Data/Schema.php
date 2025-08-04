@@ -113,7 +113,6 @@ class Schema extends Data
         }
 
         if (! $is_class && 'mixed' === $type_name) {
-            // dd($reflection->getDocComment());
             return self::fromListDocblock($reflection, $nullable);
         }
         if (! $is_class && 'array' !== $type_name) {
@@ -237,7 +236,6 @@ class Schema extends Data
 
     public static function fromBuiltin(string $type_name, bool $nullable): self
     {
-        // if ($type_name =='mixed') dd(debug_backtrace());
         return new self(type: $type_name, nullable: $nullable);
     }
 
@@ -263,6 +261,7 @@ class Schema extends Data
     protected static function fromData(string $type_name, bool $nullable): self
     {
         $type_name = ltrim($type_name, '\\');
+
 
         if (is_a($type_name, Model::class, true)) {
             return self::fromModel($type_name, $nullable);
@@ -340,6 +339,8 @@ class Schema extends Data
 
     protected static function fromListDocblock(ReflectionMethod|ReflectionFunction|ReflectionProperty $reflection, bool $nullable): self
     {
+
+
         $docs = $reflection->getDocComment();
         if (! $docs) {
             throw new RuntimeException('Could not find required docblock of method/property ' . $reflection->getName());
@@ -386,6 +387,8 @@ class Schema extends Data
 
         $class = $tag_type->getValueType()->__toString();
 
+
+
         if( is_a($class, Model::class, true)) {
             return new self(
                 type: 'array',
@@ -393,6 +396,26 @@ class Schema extends Data
                 nullable: $nullable,
             );
         }
+
+
+        $realClassName = substr($class, 1);
+        $mainClass = $reflection->getDeclaringClass();
+        $namespace = $mainClass->getNamespaceName();
+        $imports = Property::getClassImports($mainClass);
+
+        $realClass = $namespace . '\\' . $realClassName;
+        if (isset($imports[$realClassName])) {
+            $realClass = $imports[$realClassName];
+        }
+
+        if( is_a($realClass, Model::class, true)) {
+            return new self(
+                type: 'array',
+                items: self::fromModel($realClass, $nullable),
+                nullable: $nullable,
+            );
+        }
+
 
         return new self(
             type: 'array',
