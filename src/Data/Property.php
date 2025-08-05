@@ -162,7 +162,7 @@ class Property extends Data
         foreach ($relationships as $relationName => $relationData) {
 
 
-            if (in_array($relationData['type'], ['belongsToMany', 'morphMany', 'hasMany'])) {
+            if (in_array($relationData['type'], ['belongsToMany', 'morphMany', 'hasMany', 'hasManyThrough'])) {
                 $properties[] = new self(
                     name: $relationName,
                     type: Schema::fromModelCollection($relationData['models'][0], true),
