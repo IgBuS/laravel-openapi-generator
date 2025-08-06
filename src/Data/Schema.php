@@ -191,6 +191,7 @@ class Schema extends Data
                         $item = substr($item, 1);
                         $parts = explode('\\', $item);
                         $schema = $parts[count($parts) - 1];
+
                         OpenApi::addClassSchema($schema, $item);
                         return [
                             '$ref' => "#/components/schemas/" . $schema
@@ -239,7 +240,7 @@ class Schema extends Data
         return new self(type: $type_name, nullable: $nullable);
     }
 
-    protected static function fromDateTime(bool $nullable): self
+    public static function fromDateTime(bool $nullable): self
     {
         return new self(type: 'string', format: 'date-time', nullable: $nullable);
     }

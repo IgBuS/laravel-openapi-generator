@@ -10,6 +10,9 @@ use RuntimeException;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Data as LaravelData;
 use MartinPham\OpenApiGenerator\Helpers\ModelHelper;
+use phpDocumentor\Reflection\DocBlockFactory;
+use phpDocumentor\Reflection\Types\Array_;
+use phpDocumentor\Reflection\Types\Compound;
 
 class Property extends Data
 {
@@ -35,7 +38,7 @@ class Property extends Data
         }
 
         if (! is_a($class, LaravelData::class, true)) {
-            throw new RuntimeException('Class does not extend LaravelData');
+            throw new RuntimeException("Class $class does not extend LaravelData");
         }
 
         $reflection = new ReflectionClass($class);
@@ -68,6 +71,7 @@ class Property extends Data
 
         // // Get table columns
         $columns = ModelHelper::getTableColumns($tableName, $hidden);
+        $classProperties = ModelHelper::getModelDocBlockProperties($reflection);
 
         // // Get relationships
         $relationships = ModelHelper::getModelRelationships($reflection, $hidden);
@@ -87,6 +91,28 @@ class Property extends Data
 
             $nullable = ModelHelper::isColumnNullable($tableName, $column);
 
+            if ($type === 'array') {
+                if (isset($classProperties[$column])) {
+                    $classProperty = $classProperties[$column];
+
+                    if ($classProperty instanceof Compound) {
+                        foreach ($classProperty as $ctype) {
+                            if ($ctype instanceof Array_) {
+                                $type = (string) $ctype->getValueType();
+                                break;
+                            }
+                        }
+                    } else if ($classProperty instanceof Array_) {
+                        $type = (string) $classProperty->getValueType();
+                    }
+                }
+            } else if ($type === 'mixed') {
+                if (isset($classProperties[$column])) {
+                    $classProperty = $classProperties[$column];
+
+                    $type = (string) $classProperty;
+                }
+            }
 
             $properties[] = new self(
                 name: $column,
@@ -107,17 +133,20 @@ class Property extends Data
                     required: false,
                 );
             } elseif (in_array($relationData['type'], ['morphTo'])) {
+                $models = array_filter($relationData['models'], fn ($model) => class_exists($model));
 
-                $properties[] = new self(
-                    name: $relationName,
-                    type: new Schema(
-                        type: 'mixed',
-                        enum: array_map(fn($model) => '@' . $model, $relationData['models']),
-                        nullable: true,
-                    ),
+                if (count($models) > 0) {
+                    $properties[] = new self(
+                        name: $relationName,
+                        type: new Schema(
+                            type: 'mixed',
+                            enum: array_map(fn($model) => '@' . $model, $relationData['models']),
+                            nullable: true,
+                        ),
 
-                    required: false,
-                );
+                        required: false,
+                    );
+                }
             } else {
                 $properties[] = new self(
                     name: $relationName,
@@ -126,7 +155,6 @@ class Property extends Data
                 );
             }
         }
-
         return self::collect(
             $properties,
             Collection::class

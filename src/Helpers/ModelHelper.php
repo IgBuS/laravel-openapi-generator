@@ -9,6 +9,7 @@ use phpDocumentor\Reflection\Types\Compound;
 use phpDocumentor\Reflection\Types\Object_;
 use ReflectionClass;
 use Illuminate\Support\Str;
+use phpDocumentor\Reflection\DocBlock\Tags\PropertyRead;
 use phpDocumentor\Reflection\DocBlock\Tags\TagWithType;
 use phpDocumentor\Reflection\Types\AbstractList;
 use phpDocumentor\Reflection\Types\Collection;
@@ -32,9 +33,9 @@ class ModelHelper
             'array' => 'array',
             'json' => 'array',
             'collection' => 'array',
-            'date' => 'DateTime',
-            'datetime' => 'DateTime',
-            'timestamp' => 'DateTime',
+            'date' => '\\DateTime',
+            'datetime' => '\\DateTime',
+            'timestamp' => '\\DateTime',
         ];
 
         // Handle custom casts (like datetime:Y-m-d)
@@ -99,6 +100,22 @@ class ModelHelper
 
 
 
+    public static  function getModelDocBlockProperties(ReflectionClass $reflection)
+    {
+        $doc = $reflection->getDocComment();
+        if (!$doc) return [];
+
+        $docblock = DocBlockFactory::createInstance()->create($doc);
+        $tags = $docblock->getTagsByName('property-read');
+
+        $properties = [];
+        /** @var PropertyRead $tag */
+        foreach ($tags as $tag) {
+            $properties[$tag->getVariableName()] = $tag->getType();
+        }
+
+        return $properties;
+    }
     public static  function getModelRelationships(ReflectionClass $reflection, $hidden)
     {
         $namespace = $reflection->getNamespaceName();
@@ -139,6 +156,8 @@ class ModelHelper
 
                     $relatedModelNames = [];
 
+
+
                     /** @var TagWithType $return */
                     foreach ($returns as $return) {
                         /** @var AbstractList $tagType */
@@ -149,32 +168,36 @@ class ModelHelper
                             $valueType = $tagType->getKeyType();
                         }
 
+
                         if ($valueType instanceof Compound) {
                             $relatedModelNames = [];
                             foreach ($valueType as $type) {
                                 if ($type instanceof Object_) {
-                                    $relatedModelNames[] = $type->getFqsen()->getName();
+                                    $relatedModelNames[] = (string) $type->getFqsen();
                                 }
                             }
                         } else if ($valueType instanceof Object_) {
-                            $relatedModelNames = [$valueType->getFqsen()->getName()];
+                            $relatedModelNames = [(string) $valueType->getFqsen()];
                         } else if ($valueType instanceof Collection) {
                             $destValueType = $valueType->getValueType();
                             if ($destValueType instanceof Object_) {
-                                $relatedModelNames[] = $destValueType->getFqsen()->getName();
+                                $relatedModelNames[] = (string) $destValueType->getFqsen();
                             }
                         }
                     }
 
-
                     $relatedModelNames = array_map(function ($name) use ($namespace, $imports) {
+                        if (class_exists($name)) {
+                            return $name;
+                        }
+                        $parts = explode("\\", $name);
+                        $name = end($parts);
                         if (isset($imports[$name])) {
                             return $imports[$name];
                         }
 
                         return $namespace . '\\' . $name;
                     }, $relatedModelNames);
-
 
 
                     $relationships[$methodName] = [
