@@ -46,8 +46,6 @@ class Operation extends Data
         if (is_string($uses)) {
             $controller_class = new ReflectionClass($route->getController());
             $controller_function = $controller_class->getMethod($route->getActionMethod());
-
-            echo $controller_class->name, "::", $controller_function->name, "\n";
         } elseif ($uses instanceof Closure) {
             $controller_class = null;
             $controller_function = new ReflectionFunction($uses);

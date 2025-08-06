@@ -27,7 +27,7 @@ use Spatie\LaravelData\Support\Transformation\TransformationContext;
 use Spatie\LaravelData\Support\Transformation\TransformationContextFactory;
 use UnitEnum;
 use MartinPham\OpenApiGenerator\Attributes\CustomContentType;
-use MartinPham\OpenApiGenerator\Attributes\HttpResponseStatus;
+use MartinPham\OpenApiGenerator\Helpers\ClassHelper;
 
 class Schema extends Data
 {
@@ -268,7 +268,7 @@ class Schema extends Data
         }
 
         if (! is_a($type_name, LaravelData::class, true)) {
-            throw new RuntimeException("Type {$type_name} is not a Data class");
+            throw new RuntimeException("Type {$type_name} is not a Data/Model class");
         }
 
         $scheme_name = last(explode('\\', $type_name));
@@ -401,7 +401,7 @@ class Schema extends Data
         $realClassName = substr($class, 1);
         $mainClass = $reflection->getDeclaringClass();
         $namespace = $mainClass->getNamespaceName();
-        $imports = Property::getClassImports($mainClass);
+        $imports = ClassHelper::getClassImports($mainClass);
 
         $realClass = $namespace . '\\' . $realClassName;
         if (isset($imports[$realClassName])) {
