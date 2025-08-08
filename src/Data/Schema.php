@@ -112,7 +112,7 @@ class Schema extends Data
             return self::fromArray($type_name, $nullable);
         }
 
-        if (! $is_class && 'mixed' === $type_name) {
+        if (! $is_class && 'mixed' === $type_name && $reflection !== null) {
             return self::fromListDocblock($reflection, $nullable);
         }
         if (! $is_class && 'array' !== $type_name) {
@@ -185,7 +185,7 @@ class Schema extends Data
         );
 
         if ($array['type'] ?? false) {
-            if ($array['type'] === 'mixed') {
+            if ($array['type'] === 'mixed' && isset($array['enum'])) {
                 $array['oneOf'] = array_map(function ($item) {
                     if (substr($item, 0, 1) === '@') {
                         $item = substr($item, 1);
@@ -292,7 +292,7 @@ class Schema extends Data
         $type_name = ltrim($type_name, '\\');
 
         if (! is_a($type_name, Model::class, true)) {
-            throw new RuntimeException("Type {$type_name} is not a Model class");
+            throw new RuntimeException("[fromModel] Type {$type_name} is not a Model class");
         }
 
         $scheme_name = last(explode('\\', $type_name));
@@ -328,7 +328,7 @@ class Schema extends Data
     public static function fromModelCollection(string $type_name, bool $nullable): self
     {
         if (! is_a($type_name, Model::class, true)) {
-            throw new RuntimeException("Type {$type_name} is not a Model class");
+            throw new RuntimeException("[fromModelCollection] Type {$type_name} is not a Model class");
         }
 
         return new self(

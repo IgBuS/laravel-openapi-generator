@@ -124,37 +124,44 @@ class Property extends Data
 
         // Add relationships as properties
         foreach ($relationships as $relationName => $relationData) {
-
-
-            if (in_array($relationData['type'], ['belongsToMany', 'morphMany', 'hasMany', 'hasManyThrough'])) {
-                $properties[] = new self(
-                    name: $relationName,
-                    type: Schema::fromModelCollection($relationData['models'][0], true),
-                    required: false,
-                );
-            } elseif (in_array($relationData['type'], ['morphTo'])) {
-                $models = array_filter($relationData['models'], fn ($model) => class_exists($model));
+            if (in_array($relationData['type'], ['morphTo'])) {
+                $models = array_filter($relationData['models'], fn($model) => class_exists($model));
 
                 if (count($models) > 0) {
                     $properties[] = new self(
                         name: $relationName,
                         type: new Schema(
                             type: 'mixed',
-                            enum: array_map(fn($model) => '@' . $model, $relationData['models']),
+                            enum: array_map(fn($model) => '@' . $model, array_filter($relationData['models'], fn($model) => class_exists($model))),
                             nullable: true,
                         ),
 
                         required: false,
                     );
                 }
+            } else if (count($relationData['models']) > 0) {
+                if (in_array($relationData['type'], ['belongsToMany', 'morphMany', 'hasMany', 'hasManyThrough'])) {
+                    if (class_exists($relationData['models'][0])) {
+                        $properties[] = new self(
+                            name: $relationName,
+                            type: Schema::fromModelCollection($relationData['models'][0], true),
+                            required: false,
+                        );
+                    }
+                } else {
+                    if (class_exists($relationData['models'][0])) {
+                        $properties[] = new self(
+                            name: $relationName,
+                            type: Schema::fromModel($relationData['models'][0], true),
+                            required: false,
+                        );
+                    }
+                }
             } else {
-                $properties[] = new self(
-                    name: $relationName,
-                    type: Schema::fromModel($relationData['models'][0], true),
-                    required: false,
-                );
+                continue;
             }
         }
+
         return self::collect(
             $properties,
             Collection::class
