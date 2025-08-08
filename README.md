@@ -76,5 +76,4 @@ class PlaygroundApiController extends Controller
 ```
 
 Results
-
-![https://imgur.com/a/Mt3qa51](https://imgur.com/a/Mt3qa51)
+[https://imgur.com/a/Mt3qa51](https://imgur.com/a/Mt3qa51)
