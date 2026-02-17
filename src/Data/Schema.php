@@ -366,8 +366,13 @@ class Schema extends Data
         if ($tag_type instanceof Compound) {
             $items = [];
             foreach ($tag_type as $type_name) {
-                if ((string)$type_name !== 'null') {
-                    $scheme_name = last(explode('\\', $type_name));
+                $type_string = ltrim((string) $type_name, '\\');
+                if ($type_string !== 'null') {
+                    $scheme_name = last(explode('\\', $type_string));
+
+                    if (class_exists($type_string) && is_a($type_string, LaravelData::class, true)) {
+                        OpenApi::addClassSchema($scheme_name, $type_string);
+                    }
 
                     $items[] = '#/components/schemas/' . $scheme_name;
                 }
